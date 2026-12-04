@@ -1,6 +1,14 @@
 # Study Room Reservation System (PBSE)
 
-**Live App:** https://study-reservation-pbse-final.vercel.app
+## 🔗 App & Product Links
+
+- **Application / Dashboard:** [Open Study Reservation](https://study-reservation-pbse-final.vercel.app)
+- **Sign In:** [Open sign-in](https://study-reservation-pbse-final.vercel.app/signin)
+- **Study Rooms:** [Browse rooms](https://study-reservation-pbse-final.vercel.app/rooms)
+- **My Reservations:** [View reservations](https://study-reservation-pbse-final.vercel.app/reservations)
+- **API Documentation:** [Open API docs](https://study-reservation-pbse-final.vercel.app/docs)
+- **Rooms API:** [View rooms endpoint](https://study-reservation-pbse-final.vercel.app/v1/rooms)
+- **Health Check:** [Check app health](https://study-reservation-pbse-final.vercel.app/health)
 
 A contract-first study room reservation backend system built for Platform-Based Software Engineering (PBSE)
 
@@ -257,11 +265,11 @@ The assignment requires verifying that hiding UI buttons does not constitute sec
 | `admin-user` | Admin / Staff | `admin:manage` + all operational scopes | Full system access. |
 
 ### Browser Console Attack Procedure
-Open browser Developer Tools (F12) → Console tab on the deployed frontend (`https://study-reservation-pbse-frontend.vercel.app`), and execute:
+Open browser Developer Tools (F12) → Console tab on the deployed frontend ([live application](https://study-reservation-pbse-final.vercel.app)), and execute:
 
 ```javascript
 // Example Attack 1: Student attempting staff/admin protected operation or missing scope
-fetch("https://study-reservation-pbse-feature-data-five.vercel.app/v1/reservations", {
+fetch("https://study-reservation-pbse-final.vercel.app/v1/reservations", {
   method: "POST",
   headers: {
     "Authorization": "Bearer " + token,
@@ -272,7 +280,7 @@ fetch("https://study-reservation-pbse-feature-data-five.vercel.app/v1/reservatio
 }).then(r => r.json()).then(console.log);
 
 // Example Attack 2: Student B attempting to access Student A's reservation
-fetch("https://study-reservation-pbse-feature-data-five.vercel.app/v1/reservations/rsv_9X8y7Z", {
+fetch("https://study-reservation-pbse-final.vercel.app/v1/reservations/rsv_9X8y7Z", {
   headers: { "Authorization": "Bearer " + studentBToken }
 }).then(r => r.json()).then(console.log);
 ```
@@ -290,19 +298,7 @@ fetch("https://study-reservation-pbse-feature-data-five.vercel.app/v1/reservatio
 
 ## 🌐 Production Deployment (Unified Full Stack)
 
-The entire Study Room Reservation System is deployed and publicly accessible **under the same unified link**, hosting both the Frontend UI and Backend REST API on a single origin.
-
-### Unified Production Link (FE + BE)
-- **Primary Unified Application URL:** [https://study-reservation-pbse-feature-data-five.vercel.app](https://study-reservation-pbse-feature-data-five.vercel.app)
-  - **Frontend SPA (UI):** [https://study-reservation-pbse-feature-data-five.vercel.app/](https://study-reservation-pbse-feature-data-five.vercel.app/)
-  - **Sign In Portal:** [https://study-reservation-pbse-feature-data-five.vercel.app/signin](https://study-reservation-pbse-feature-data-five.vercel.app/signin)
-  - **Study Rooms UI:** [https://study-reservation-pbse-feature-data-five.vercel.app/rooms](https://study-reservation-pbse-feature-data-five.vercel.app/rooms)
-  - **My Reservations UI:** [https://study-reservation-pbse-feature-data-five.vercel.app/reservations](https://study-reservation-pbse-feature-data-five.vercel.app/reservations)
-  - **Backend Health Check:** [https://study-reservation-pbse-feature-data-five.vercel.app/health](https://study-reservation-pbse-feature-data-five.vercel.app/health)
-  - **Backend REST API:** [https://study-reservation-pbse-feature-data-five.vercel.app/v1/rooms](https://study-reservation-pbse-feature-data-five.vercel.app/v1/rooms)
-  - **API Documentation:** [https://study-reservation-pbse-feature-data-five.vercel.app/docs](https://study-reservation-pbse-feature-data-five.vercel.app/docs)
-
-*Note: Dedicated standalone frontend alias [https://study-reservation-pbse-frontend.vercel.app](https://study-reservation-pbse-frontend.vercel.app) remains active as an alternate endpoint.*
+The frontend UI and backend REST API are served from the same production origin. Use the app, route, and API links at the top of this README.
 
 ### Database Infrastructure
 - **Database Engine:** SQLite (via `sql.js` WASM on Vercel Serverless with binary disk export/reload; `better-sqlite3` native driver for local test execution).
@@ -311,7 +307,7 @@ The entire Study Room Reservation System is deployed and publicly accessible **u
 ### Production Environment Variables
 #### Frontend (`frontend/.env.production` / Vercel Environment Variables)
 ```ini
-VITE_API_BASE_URL=https://study-reservation-pbse-feature-data-five.vercel.app/
+VITE_API_BASE_URL=https://study-reservation-pbse-final.vercel.app/
 ```
 
 #### Backend (`service/.env` / Vercel Environment Variables)
@@ -319,8 +315,8 @@ VITE_API_BASE_URL=https://study-reservation-pbse-feature-data-five.vercel.app/
 NODE_ENV=production
 PORT=3000
 DATABASE_PATH=/tmp/reservation.sqlite
-BASE_URL=https://study-reservation-pbse-feature-data-five.vercel.app
-CORS_ALLOWED_ORIGINS=https://study-reservation-pbse-frontend.vercel.app,http://localhost:5173,http://localhost:3000
+BASE_URL=https://study-reservation-pbse-final.vercel.app
+CORS_ALLOWED_ORIGINS=https://study-reservation-pbse-final.vercel.app,http://localhost:5173,http://localhost:3000
 OIDC_ISSUER=http://localhost:8080/realms/study-reservation
 OIDC_JWKS_URI=http://localhost:8080/realms/study-reservation/protocol/openid-connect/certs
 OIDC_AUDIENCE=study-reservation-api
@@ -331,8 +327,8 @@ DEV_AUTH_SECRET=dev-pbse-local-secret-for-jwt-signing-safe-fallback
 ```text
 ====================================================
 STUDY ROOM RESERVATION SYSTEM — PRODUCTION VERIFICATION
-Backend Target:  https://study-reservation-pbse-feature-data-five.vercel.app
-Frontend Origin: https://study-reservation-pbse-frontend.vercel.app
+Backend Target:  https://study-reservation-pbse-final.vercel.app
+Frontend Origin: https://study-reservation-pbse-final.vercel.app
 ====================================================
 
 [PASS] 1. /health returns 200 Pass
