@@ -1,5 +1,7 @@
 # Study Room Reservation System (PBSE)
 
+**Live App:** https://study-reservation-pbse-final.vercel.app
+
 A contract-first study room reservation backend system built for Platform-Based Software Engineering (PBSE)
 
 ---
@@ -347,3 +349,15 @@ SUMMARY: 8 PASSED, 0 FAILED
 ====================================================
 ```
 
+---
+
+## 🤖 AI-Powered Features
+
+Two zero-dependency AI features have been integrated into the application (no external AI API keys required). See [docs/AI-ARCHITECTURE.md](docs/AI-ARCHITECTURE.md) for full architectural details.
+
+1. **AI Library Assistant (Floating Chatbot)** — `POST /v1/ai/chat` + `frontend/src/components/AiChatbot.tsx`
+   - Grounded RAG knowledge base (`service/src/ai/rag.js`) covering library hours, room locations, 15-minute check-in/cleanup rules, ETag concurrency, and role scopes.
+   - Live database context filtered through `auth/ownership.js` (`canAccessObject`) and `reservations:read` scope checks.
+2. **AI Student Research Analytics Dashboard** — `GET /v1/ai/analytics` + `frontend/src/pages/AiAnalytics.tsx`
+   - Semantic NLP clustering (`service/src/ai/embeddings.js`) over anonymized `research_queries` paired with `library_catalog` holdings for gap analysis (`Adequate`, `Limited Supply`, `High Gap`) and acquisition recommendations.
+   - Security & privacy tests: `tests/security/ai-features.test.js`.
