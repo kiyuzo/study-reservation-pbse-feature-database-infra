@@ -3,13 +3,13 @@
   "private": true,
   "description": "Root package for Vercel deploy (no native addons — sql.js only)",
   "engines": {
-    "node": "20.x"
+    "node": "24.x"
   },
   "scripts": {
     "test": "cd service && npm test",
     "verify:prod": "node scripts/verify-production.js",
     "build:frontend": "cd frontend && npm run build",
-    "build": "cd frontend && npm install && npm run build"
+    "build": "cd frontend && npm install --include=dev && npm run build"
   },
   "dependencies": {
     "cors": "^2.8.6",
