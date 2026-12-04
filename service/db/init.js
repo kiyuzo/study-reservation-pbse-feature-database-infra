@@ -47,7 +47,7 @@ const seedSql = fs.readFileSync(path.join(__dirname, 'seed.sql'), 'utf8');
 
 const db = new Database(dbPath);
 try {
-  db.pragma('foreign_keys = ON');
+  db.exec('PRAGMA foreign_keys = ON');
   db.exec(schemaSql);
   db.exec(seedSql);
 

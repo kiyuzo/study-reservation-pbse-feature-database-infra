@@ -193,7 +193,7 @@ export const AiChatbot: React.FC = () => {
                   display: 'inline-block'
                 }}
               />
-              <span>Online · Grounded in Live Portal Data</span>
+              <span>Library policies via MCP and live portal data</span>
             </div>
           </div>
         </div>
@@ -305,7 +305,7 @@ export const AiChatbot: React.FC = () => {
 
                   {m.sources && m.sources.length > 0 && (
                     <div style={{ fontSize: '0.7rem', color: '#64748b' }}>
-                      Sources: {m.sources.join(' · ')}
+                      Sources: {m.sources.join(' | ')}
                     </div>
                   )}
                 </div>
@@ -383,6 +383,7 @@ export const AiChatbot: React.FC = () => {
           >
             <input
               type="text"
+              maxLength={500}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about rooms, rules, or research..."

@@ -42,6 +42,7 @@ export const RoomDetail: React.FC<RoomDetailProps> = ({ roomId, onNavigate }) =>
   const [booking, setBooking] = useState<boolean>(false);
   const [bookedSuccess, setBookedSuccess] = useState<string | null>(null);
 
+  const canReadReservations = hasScope('reservations:read');
   const canReserve = hasScope('reservations:create') || hasScope('reservations:write');
 
   useEffect(() => {
@@ -55,7 +56,7 @@ export const RoomDetail: React.FC<RoomDetailProps> = ({ roomId, onNavigate }) =>
       try {
         const [roomData, rsvData] = await Promise.allSettled([
           fetchRoomById(roomId),
-          hasScope('reservations:read') ? fetchReservations() : Promise.resolve({ items: [] })
+          canReadReservations ? fetchReservations() : Promise.resolve({ items: [] })
         ]);
 
         if (mounted) {
@@ -69,12 +70,12 @@ export const RoomDetail: React.FC<RoomDetailProps> = ({ roomId, onNavigate }) =>
           }
           
           if (rsvData.status === 'fulfilled') {
-            const allItems = (rsvData.value as any).items || [];
+            const allItems = rsvData.value.items;
             setReservations(allItems.filter((r: Reservation) => r.roomId === roomId));
           }
         }
-      } catch (err: any) {
-        if (mounted) showError(err);
+      } catch (err) {
+        if (mounted) showError(err instanceof Error ? err : String(err));
       } finally {
         if (mounted) setLoading(false);
       }
@@ -84,7 +85,7 @@ export const RoomDetail: React.FC<RoomDetailProps> = ({ roomId, onNavigate }) =>
     return () => {
       mounted = false;
     };
-  }, [roomId, activePersonaKey]);
+  }, [roomId, activePersonaKey, canReadReservations, showError]);
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,8 +116,8 @@ export const RoomDetail: React.FC<RoomDetailProps> = ({ roomId, onNavigate }) =>
         const rsvData = await fetchReservations();
         setReservations(rsvData.items.filter((r) => r.roomId === room.id));
       }
-    } catch (err: any) {
-      showError(err);
+    } catch (err) {
+      showError(err instanceof Error ? err : String(err));
     } finally {
       setBooking(false);
     }

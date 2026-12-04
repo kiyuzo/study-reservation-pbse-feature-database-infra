@@ -1,6 +1,6 @@
 /**
  * Shared DB path resolver + driver selector.
- * - Local / CI: better-sqlite3 (native)
+ * - Local / CI: better-sqlite3, with Node's SQLite fallback for missing bindings
  * - Vercel: sql.js WASM singleton
  */
 
@@ -46,7 +46,20 @@ function createDatabase(filename) {
 
   // eslint-disable-next-line import/no-dynamic-require, global-require
   const BetterSqlite3 = require(['better-sqlite3'].join(''));
-  return new BetterSqlite3(filename);
+  try {
+    return new BetterSqlite3(filename);
+  } catch (err) {
+    // Only recover from addon loading failures. File and SQL errors must surface.
+    if (err.code !== 'ERR_DLOPEN_FAILED' && !err.message.startsWith('Could not locate the bindings file')) {
+      throw err;
+    }
+    const DatabaseSync = process.getBuiltinModule?.('node:sqlite')?.DatabaseSync;
+    if (!DatabaseSync) throw err;
+    console.warn('[db] Native addon unavailable, using Node built-in SQLite.');
+    const db = new DatabaseSync(filename);
+    db.exec('PRAGMA busy_timeout = 5000');
+    return db;
+  }
 }
 
 function Database(filename) {

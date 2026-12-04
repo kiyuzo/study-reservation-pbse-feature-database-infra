@@ -10,9 +10,9 @@ Two AI-powered features have been integrated into `study-reservation-pbse-featur
 ## 1. Architecture & Data Flow
 
 ### AI Library Assistant
-`Student/Staff -> AiChatbot.tsx -> POST /v1/ai/chat -> authenticate.js -> assistant.js -> (RAG + Live DB) -> Response`
+`Student/Staff -> AiChatbot.tsx -> POST /v1/ai/chat -> authenticate.js -> assistant.js -> (MCP search_library_docs + live DB) -> Response`
 - **RAG Knowledge Base (`service/src/ai/rag.js`)**: Grounded chunks covering library operating hours, study room locations, 15-minute check-in/cleanup rule, cancellation & ETag concurrency rules, role scopes, and portal navigation.
-- **Live DB Context**: Queries `store/rooms.js` (`findAllRooms`, `findConflictingReservation`) and `store/reservations.js` (`findAllReservations`, `findReservationById`) filtered strictly through `auth/ownership.js` (`canAccessObject`) and `reservations:read` scope checks.
+- **Live DB Context**: Queries `store/rooms.js` (`findAllRooms`, `findConflictingReservation`) and `store/reservations.js` (`findReservationPreview`) filtered strictly through `auth/ownership.js` (`canAccessObject`) and `reservations:read` scope checks.
 - **Privacy**: Students only see their own reservations; `student-limited` is informed about missing `reservations:read` scope; unauthenticated callers receive `401 Unauthorized`.
 
 ### AI Student Research Analytics

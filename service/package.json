@@ -8,6 +8,7 @@
     "dev": "nodemon src/app.js",
     "db:init": "node db/init.js",
     "test": "jest",
+    "test:mcp": "node --test tests/mcp.test.cjs",
     "test:contract": "jest tests/contract",
     "test:auth": "jest tests/security --runInBand"
   },

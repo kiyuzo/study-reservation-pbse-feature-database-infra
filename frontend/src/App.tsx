@@ -28,7 +28,7 @@ import { ShieldCheck, BookOpen } from 'lucide-react';
 const AppContent: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { hasScope, isAuthenticated, loading } = useAuth();
+  const { hasScope, isAuthenticated, loading, principal } = useAuth();
 
   /*
    * Central navigation handler.
@@ -361,7 +361,7 @@ const AppContent: React.FC = () => {
         </div>
       </footer>
       {/* Floating AI Library Assistant */}
-      <AiChatbot />
+      <AiChatbot key={principal?.subject} />
     </div>
   );
 };

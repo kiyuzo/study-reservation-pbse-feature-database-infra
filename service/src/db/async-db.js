@@ -34,7 +34,7 @@ function getLocalDb() {
       path.join(__dirname, '..', '..')
     );
     localDb = new Database(dbPath);
-    localDb.pragma('foreign_keys = ON');
+    localDb.exec('PRAGMA foreign_keys = ON');
   }
   return localDb;
 }

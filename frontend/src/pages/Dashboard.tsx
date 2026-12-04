@@ -47,8 +47,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             setReservations(resData.value.items || []);
           }
         }
-      } catch (err: any) {
-        if (mounted) showError(err);
+      } catch (err) {
+        if (mounted) showError(err instanceof Error ? err : String(err));
       } finally {
         if (mounted) setLoading(false);
       }
@@ -57,7 +57,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     return () => {
       mounted = false;
     };
-  }, [principal]);
+  }, [principal, showError]);
 
   const activeReservation = reservations.find(
     (r) => r.status === 'pending_checkin' || r.status === 'checked_in'
@@ -69,8 +69,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       const updated = await checkInReservation(id);
       showSuccess('Checked In Successfully', `Reservation ${id} is now active.`);
       setReservations((prev) => prev.map((r) => (r.id === id ? updated : r)));
-    } catch (err: any) {
-      showError(err);
+    } catch (err) {
+      showError(err instanceof Error ? err : String(err));
     } finally {
       setActionLoading(null);
     }

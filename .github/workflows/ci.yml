@@ -35,6 +35,7 @@ jobs:
       - name: Run Full Test Suite (Unit, Idempotency & Contract)
         run: |
           cd service
+          npm run test:mcp
           npm test -- --runInBand
 
       - name: Run Authorization Tests

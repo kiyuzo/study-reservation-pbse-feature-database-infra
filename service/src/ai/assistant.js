@@ -2,21 +2,20 @@
  * AI Library Assistant Service & Research Analytics Aggregator.
  *
  * Strictly enforces:
- * - Zero hallucination on room availability, reservations, or policies
+ * - Grounded answers about room availability, reservations, or policies
  * - Layer 2 scope & Layer 3 ownership checks when reading reservation data
  * - Privacy-safe aggregation for Research Analytics (zero student PII)
  */
 
-const { findAllRooms, findRoomById } = require('../store/rooms');
+const { findAllRooms } = require('../store/rooms');
 const {
-  findAllReservations,
-  findReservationById,
+  findReservationPreview,
   findConflictingReservation
 } = require('../store/reservations');
 const { toRoomRepresentation } = require('../representations/rooms');
 const { toReservationRepresentation } = require('../representations/reservations');
 const { canAccessObject } = require('../auth/ownership');
-const { retrieveRelevantKnowledge } = require('./rag');
+const { searchLibraryDocs, toolName } = require('../mcp/client');
 const {
   extractFeatures,
   cosineSimilarity,
@@ -36,9 +35,8 @@ function hasScope(principal, scope) {
 
 function isResearchLikeQuery(text) {
   const lower = String(text || '').toLowerCase();
-  const reservationWords = /(room|book|reserve|reservation|check-?in|cancel|hours|open|close|wifi|policy|rules|etag|412|how to use|portal|my bookings)/;
-  const researchWords = /(research|paper|journal|book|literature|study|topic|ai|machine learning|deep learning|healthcare|medical|energy|solar|cbdc|finance|quantum|cryptography|nlp|llm|software)/;
-  return researchWords.test(lower) && !/study room/i.test(lower) ? true : (researchWords.test(lower) && !reservationWords.test(lower));
+  const researchWords = /\b(research|papers?|journals?|literature|topics?|ai|machine learning|deep learning|healthcare|medical|energy|solar|cbdc|finance|quantum|cryptography|nlp|llms?|software|books)\b/;
+  return researchWords.test(lower) || /\b(book|study) (on|about|of)\b/.test(lower);
 }
 
 async function getAccessibleReservations(principal) {
@@ -46,10 +44,12 @@ async function getAccessibleReservations(principal) {
     return { allowed: false, items: [] };
   }
 
-  const all = await findAllReservations({ limit: 50 });
+  const rows = await findReservationPreview({
+    ownerSubject: principal.subject,
+    includeAll: principal.kind === 'job' || hasScope(principal, 'admin:manage')
+  });
   const visible = [];
-  for (const row of all) {
-    const detailed = (await findReservationById(row.id)) || row;
+  for (const detailed of rows) {
     if (canAccessObject(principal, detailed)) {
       visible.push({
         ...toReservationRepresentation(detailed),
@@ -59,7 +59,7 @@ async function getAccessibleReservations(principal) {
       });
     }
   }
-  return { allowed: true, items: visible };
+  return { allowed: true, items: visible, total: rows[0]?.total ?? 0 };
 }
 
 /**
@@ -78,7 +78,7 @@ async function handleAssistantChat({ message, currentPath = '/', principal }) {
   }
 
   // 1. Check availability / rooms queries
-  const asksRooms = /(room|space|pod|seat|capacity|available|availability|slot|book|reserve)/.test(lower);
+  const asksRooms = /(room|space|pod|seat|capacity|available|availability|slot|\bbook(?! (?:on|about|of)\b)\b|reserve)/.test(lower);
   if (asksRooms) {
     if (hasScope(principal, 'rooms:read')) {
       const rooms = (await findAllRooms()).map(toRoomRepresentation);
@@ -89,7 +89,7 @@ async function handleAssistantChat({ message, currentPath = '/', principal }) {
       const timeMatches = text.match(/\b([01]?\d|2[0-3]):[0-5]\d\b/g);
 
       if (dateMatch && timeMatches && timeMatches.length >= 2) {
-        const [startTime, endTime] = timeMatches;
+        const [startTime, endTime] = timeMatches.map((time) => time.padStart(5, '0'));
         const date = dateMatch[1];
         const availableRooms = [];
         const busyRooms = [];
@@ -148,10 +148,10 @@ async function handleAssistantChat({ message, currentPath = '/', principal }) {
       if (rsvResult.items.length === 0) {
         sections.push('You currently have no reservations visible under your account.');
       } else {
-        const preview = rsvResult.items.slice(0, 5);
+        const preview = rsvResult.items;
         const isStaff = hasScope(principal, 'admin:manage');
         sections.push(
-          `${isStaff ? 'System reservations (staff oversight)' : 'Your reservations'} (${rsvResult.items.length} total):\n` +
+          `${isStaff ? 'System reservations (staff oversight)' : 'Your reservations'} (${rsvResult.total} total):\n` +
           preview
             .map((r) => `• ${r.id} (${r.roomId}) — ${r.date || 'Scheduled'} ${r.startTime || ''}–${r.endTime || ''} · Status: ${r.status}`)
             .join('\n')
@@ -178,9 +178,9 @@ async function handleAssistantChat({ message, currentPath = '/', principal }) {
   }
 
   // 4. RAG lookup over verified library rules & portal documentation
-  const ragDocs = retrieveRelevantKnowledge(text, 2);
+  const ragDocs = searchLibraryDocs(text);
   if (ragDocs.length > 0 && (sections.length === 0 || /(rule|policy|hour|how|what|why|help|portal|15|etag|412|scope|role|navigate)/.test(lower))) {
-    sources.push(...ragDocs.map((d) => `Library Docs: ${d.title}`));
+    sources.push(...ragDocs.map((d) => `MCP ${toolName}: ${d.title}`));
     for (const doc of ragDocs) {
       sections.push(`${doc.title}:\n${doc.content}`);
     }

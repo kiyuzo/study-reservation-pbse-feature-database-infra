@@ -32,7 +32,7 @@ export const AuditDemo: React.FC = () => {
     try {
       const res = await fetchSecurityEvents(100);
       setEvents(res.events || []);
-    } catch (err: any) {
+    } catch {
       // In non-admin cases, will be 403
       setEvents([]);
     } finally {

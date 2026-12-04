@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
 import {
@@ -94,7 +94,7 @@ export const Rooms: React.FC<RoomsProps> = ({ onNavigate }) => {
   // Load Rooms
   // ============================================================
 
-  const loadRooms = async (
+  const loadRooms = useCallback(async (
     isBackground = false
   ) => {
     if (isFetchingRef.current) {
@@ -131,7 +131,7 @@ export const Rooms: React.FC<RoomsProps> = ({ onNavigate }) => {
       setIsPolling(false);
       isFetchingRef.current = false;
     }
-  };
+  }, [showError]);
 
   // ============================================================
   // Initial Load + Background Polling
@@ -152,7 +152,7 @@ export const Rooms: React.FC<RoomsProps> = ({ onNavigate }) => {
     return () => {
       clearInterval(interval);
     };
-  }, [activePersonaKey, authLoading]);
+  }, [activePersonaKey, authLoading, loadRooms]);
 
   // ============================================================
   // Staff Facility Actions

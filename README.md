@@ -1,5 +1,19 @@
 # Study Room Reservation System (PBSE)
 
+## AI-powered workflow using MCP (Model Context Protocol)
+
+Sign in, open the **Library AI Assistant**, and select **“What is the 15-minute check-in rule?”** The answer explains the check-in window and cites **MCP search_library_docs** alongside the document title. Try “Which study rooms are available and what is the 15-minute check-in rule?” to combine live room data with a policy lookup.
+
+1. The [React chatbot](frontend/src/components/AiChatbot.tsx) sends the question to [POST /v1/ai/chat](service/src/routes/ai.js).
+2. The [assistant](service/src/ai/assistant.js) uses the [MCP client](service/src/mcp/client.js) to initialize a session, discover tools with `tools/list`, and invoke `search_library_docs` with `tools/call`.
+3. The [read-only MCP server](service/src/mcp/server.js) runs [local document retrieval](service/src/ai/rag.js). It ranks policies using sparse text vectors, cosine similarity and keyword matches, returning up to two documents. The assistant composes the reply using those passages and any relevant authorized database results.
+
+This is a deterministic NLP workflow with no external LLM or API key. MCP handles document retrieval only. The backend retains control of reservations and account permissions. Chat uses in-memory JSON-RPC so it also works without a separate server process.
+
+### Verify the workflow locally
+
+With service dependencies installed, run `npm --prefix service run test:mcp` from the repository root. The tests exercise both transports and the chat route using an isolated in-memory database. To connect a separate MCP client over stdio, launch `node service/src/mcp/server.js` from the root and call `search_library_docs` with `{"query":"What is the 15-minute check-in rule?"}`. The server implements the tools subset of MCP 2025-06-18.
+
 ## 🔗 App & Product Links
 
 - **Application / Dashboard:** [Open Study Reservation](https://study-reservation-pbse-final.vercel.app)
@@ -10,7 +24,7 @@
 - **Rooms API:** [View rooms endpoint](https://study-reservation-pbse-final.vercel.app/v1/rooms)
 - **Health Check:** [Check app health](https://study-reservation-pbse-final.vercel.app/health)
 
-A contract-first study room reservation backend system built for Platform-Based Software Engineering (PBSE)
+A contract-first study room reservation platform built for Platform-Based Software Engineering (PBSE).
 
 ---
 

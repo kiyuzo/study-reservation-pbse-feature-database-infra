@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
 import { fetchReservations, cancelReservation, checkInReservation, getReservationEtag } from '../api/client';
@@ -53,7 +53,7 @@ export const MyReservations: React.FC<MyReservationsProps> = ({ onNavigate }) =>
   const canCancel = hasScope('reservations:cancel') || hasScope('reservations:write') || hasScope('admin:manage');
   const canCheckIn = hasScope('reservations:checkin') || hasScope('admin:manage');
 
-  const loadReservations = async () => {
+  const loadReservations = useCallback(async () => {
     if (!canReadReservations) {
       setReservations([]);
       setLoading(false);
@@ -71,11 +71,11 @@ export const MyReservations: React.FC<MyReservationsProps> = ({ onNavigate }) =>
     } finally {
       setLoading(false);
     }
-  };
+  }, [canReadReservations, statusFilter, showError]);
 
   useEffect(() => {
     loadReservations();
-  }, [activePersonaKey, statusFilter]);
+  }, [activePersonaKey, loadReservations]);
 
   const handleOpenCancel = (r: Reservation) => {
     setTargetReservation(r);

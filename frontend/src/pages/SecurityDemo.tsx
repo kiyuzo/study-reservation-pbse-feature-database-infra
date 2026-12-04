@@ -43,7 +43,7 @@ export const SecurityDemo: React.FC = () => {
     statusText: string;
     action: string;
     requestId: string;
-    payload: any;
+    payload: unknown;
     isError: boolean;
   } | null>(null);
 
@@ -54,7 +54,7 @@ export const SecurityDemo: React.FC = () => {
     endpoint: string;
     status: number;
     granted: boolean;
-    problem?: any;
+    problem?: unknown;
     requestId: string;
   } | null>(null);
 
@@ -62,7 +62,7 @@ export const SecurityDemo: React.FC = () => {
   const [idempotencyKey, setIdempotencyKey] = useState<string>(crypto.randomUUID());
   const [idempotencyLoading, setIdempotencyLoading] = useState<boolean>(false);
   const [idempotencyLogs, setIdempotencyLogs] = useState<
-    Array<{ step: string; status: number; result: any; time: string }>
+    Array<{ step: string; status: number; result: { id?: string; title?: string; error?: string }; time: string }>
   >([]);
 
   // -------------------------------------------------------------------------
@@ -79,7 +79,7 @@ export const SecurityDemo: React.FC = () => {
     };
 
     try {
-      let res: any;
+      let res: unknown;
       if (action === 'read') {
         res = await fetchReservationById(targetReservationId);
       } else if (action === 'checkin') {
@@ -89,7 +89,7 @@ export const SecurityDemo: React.FC = () => {
       }
 
       setObjectTestResult({
-        status: action === 'cancel' ? 200 : 200,
+        status: 200,
         statusText: 'OK',
         action: actionDescriptions[action],
         requestId: getLastRequestId(),
@@ -97,7 +97,7 @@ export const SecurityDemo: React.FC = () => {
         isError: false
       });
       showSuccess('Access Granted', `${actionDescriptions[action]} authorized for ${principal?.subject || activePersonaKey}`);
-    } catch (err: any) {
+    } catch (err) {
       if (err instanceof ProblemError) {
         setObjectTestResult({
           status: err.status,
@@ -113,7 +113,7 @@ export const SecurityDemo: React.FC = () => {
           statusText: 'Client Error',
           action: actionDescriptions[action],
           requestId: getLastRequestId(),
-          payload: { detail: err.message },
+          payload: { detail: err instanceof Error ? err.message : String(err) },
           isError: true
         });
       }
@@ -147,7 +147,7 @@ export const SecurityDemo: React.FC = () => {
           endpoint,
           status: res.status,
           granted: res.ok,
-          problem: res.ok ? body : body,
+          problem: body,
           requestId: reqId
         });
       } else if (testType === 'reservations_read') {
@@ -164,7 +164,7 @@ export const SecurityDemo: React.FC = () => {
           endpoint,
           status: res.status,
           granted: res.ok,
-          problem: res.ok ? body : body,
+          problem: body,
           requestId: reqId
         });
       } else if (testType === 'reservations_write') {
@@ -192,7 +192,7 @@ export const SecurityDemo: React.FC = () => {
           endpoint,
           status: res.status,
           granted: res.ok,
-          problem: res.ok ? body : body,
+          problem: body,
           requestId: reqId
         });
       } else if (testType === 'admin') {
@@ -209,17 +209,17 @@ export const SecurityDemo: React.FC = () => {
           endpoint,
           status: res.status,
           granted: res.ok,
-          problem: res.ok ? body : body,
+          problem: body,
           requestId: reqId
         });
       }
-    } catch (err: any) {
+    } catch (err) {
       setScopeTestResult({
         scope: requiredScope,
         endpoint,
         status: 0,
         granted: false,
-        problem: { detail: err.message },
+        problem: { detail: err instanceof Error ? err.message : String(err) },
         requestId: ''
       });
     } finally {
@@ -259,12 +259,12 @@ export const SecurityDemo: React.FC = () => {
         },
         ...prev
       ]);
-    } catch (err: any) {
+    } catch (err) {
       setIdempotencyLogs((prev) => [
         {
           step: 'Network Error',
           status: 0,
-          result: { error: err.message },
+          result: { error: err instanceof Error ? err.message : String(err) },
           time: new Date().toLocaleTimeString()
         },
         ...prev
@@ -739,7 +739,7 @@ export const SecurityDemo: React.FC = () => {
                     HTTP {log.status}
                   </Badge>
                   <span style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                    {log.result.id || log.result.title || 'ok'}
+                    {log.result.id || log.result.title || log.result.error || 'ok'}
                   </span>
                 </div>
               </div>

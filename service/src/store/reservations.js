@@ -23,6 +23,18 @@ async function findReservationById(id) {
   );
 }
 
+async function findReservationPreview({ ownerSubject, includeAll }) {
+  return db.all(
+    `SELECT r.id, r.room_id, r.date, r.start_time, r.end_time, r.status,
+            o.owner_subject AS ownerSubject, COUNT(*) OVER () AS total
+     FROM reservations r
+     LEFT JOIN reservation_owners o ON o.reservation_id = r.id
+     ${includeAll ? '' : 'WHERE o.owner_subject = ?'}
+     ORDER BY r.date DESC, r.start_time DESC, r.id LIMIT 5`,
+    includeAll ? [] : [ownerSubject]
+  );
+}
+
 async function findAllReservations({ status, limit = 20, cursor } = {}) {
   let query = `
     SELECT id, room_id, date, start_time, end_time, status,
@@ -113,6 +125,7 @@ async function checkInReservation(id) {
 module.exports = {
   findReservationById,
   findAllReservations,
+  findReservationPreview,
   findRoomById,
   findConflictingReservation,
   createReservation,
